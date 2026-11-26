@@ -1,4 +1,4 @@
-// The 3AM Commit Message — one-line entry.
+// The 3AM Commit Message — one-line entry (round 2).
 //
 // One line, at most 139 characters counted as Unicode code points.
 // The line is validated here (UTF-8 round-trip, exactly one line,
@@ -18,7 +18,7 @@ import {
 } from "node:fs";
 
 const ENTRY =
-  "3AM, one typo broke login, I fixed it by deleting the fix — commit message: 'it works, do not touch it ever again.'";
+  "03:12 AM: my one-line prod hotfix lived 9 seconds before the lint bot reverted it: 'rule 7.4 — author: you, 2019.'";
 
 const OUTPUT_PATH = "/output/entry.txt";
 const MAX_CHARS = 139;
@@ -40,6 +40,20 @@ if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
 }
 if (charCount < 1 || charCount > MAX_CHARS) {
   fail(`entry is ${charCount} characters, must be 1-${MAX_CHARS}`);
+}
+
+// Angle self-check: the line must carry the boomerang — a precise
+// timestamp, a one-line fix, a revert measured in seconds, a rule
+// number — and it must END on the lint bot's quoted error message,
+// which names the developer himself as the rule's author.
+const PUNCHLINE = "'rule 7.4 — author: you, 2019.'";
+if (!ENTRY.endsWith(PUNCHLINE)) {
+  fail("entry must end on the bot's quoted error message");
+}
+for (const required of ["03:12 AM", "one-line", "9 seconds", "rule 7.4", "2019"]) {
+  if (!ENTRY.includes(required)) {
+    fail(`entry is missing required detail: ${required}`);
+  }
 }
 
 // UTF-8 round-trip: encoding then decoding must reproduce the line.
